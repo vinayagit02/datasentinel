@@ -2,6 +2,7 @@ import json, os
 from dotenv import load_dotenv
 from openai import OpenAI
 from datasentinel_core.tools import list_tables, profile_table, run_check, CHECKS
+from datasentinel_core.fixes import propose_fix, FIXES
 
 load_dotenv()
 client = OpenAI()
@@ -25,12 +26,22 @@ TOOLS = [
         "parameters": {"type": "object",
             "properties": {"name": {"type": "string", "enum": list(CHECKS)}},
             "required": ["name"]}}},
+        {"type": "function", "function": {
+        "name": "propose_fix",
+        "description": "Propose (NOT apply) a SQL fix for a failed check. "
+            "A human must approve it. Fixes exist for: " + ", ".join(FIXES),
+        "parameters": {"type": "object",
+            "properties": {"check": {"type": "string", "enum": list(CHECKS)}},
+            "required": ["check"]}}},
 ]
-FUNCS = {"list_tables": list_tables, "profile_table": profile_table, "run_check": run_check}
+FUNCS = {"list_tables": list_tables, "profile_table": profile_table,
+         "run_check": run_check, "propose_fix": propose_fix}
 
 SYSTEM = ("You are DataSentinel, a data reliability agent. Use the tools to "
           "investigate data quality. Never guess numbers; get them from tools. "
-          "Finish with a short report: issues found, severity, likely cause.")
+          "For each failed check, call propose_fix. You can NEVER apply fixes; "
+          "a human reviews them. Finish with a short report: issues found, "
+          "severity, likely cause, and the proposed fix SQL for each.")
 
 
 def run_agent(question: str, max_steps: int = 10) -> str:

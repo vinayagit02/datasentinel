@@ -86,3 +86,36 @@ def run_check(name: str, sample_size: int = 5) -> dict:
         "passed": len(rows) == 0,
         "sample": rows[:sample_size],
     }
+
+CHECKS.update({
+    "orders_without_items": {
+        "description": "Orders that have no order_items rows",
+        "sql": """SELECT o.order_id, o.order_status FROM orders o
+                  LEFT JOIN order_items oi ON o.order_id = oi.order_id
+                  WHERE oi.order_id IS NULL""",
+    },
+    "orders_missing_customer": {
+        "description": "Orders whose customer_id is not in customers",
+        "sql": """SELECT o.order_id FROM orders o
+                  LEFT JOIN customers c ON o.customer_id = c.customer_id
+                  WHERE c.customer_id IS NULL""",
+    },
+    "approved_before_purchase": {
+        "description": "Order approved before it was purchased",
+        "sql": """SELECT order_id FROM orders
+                  WHERE order_approved_at < order_purchase_timestamp""",
+    },
+    "negative_payment": {
+        "description": "Payments with value < 0",
+        "sql": "SELECT order_id, payment_value FROM order_payments WHERE payment_value < 0",
+    },
+    "duplicate_review_ids": {
+        "description": "review_id values that appear more than once",
+        "sql": """SELECT review_id, COUNT(*) AS n FROM order_reviews
+                  GROUP BY review_id HAVING COUNT(*) > 1""",
+    },
+    "products_missing_category": {
+        "description": "Products with no category name",
+        "sql": "SELECT product_id FROM products WHERE product_category_name IS NULL",
+    },
+})
