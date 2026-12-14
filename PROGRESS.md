@@ -1,0 +1,10 @@
+# DataSentinel Progress Log
+
+## Day 1
+Set up the project: Python virtual environment, OpenAI API key stored safely in .env (git-ignored), and a first test call to GPT.
+
+## Day 2
+Loaded the Olist e-commerce dataset (9 tables, 1.5M+ rows) into SQLite. Built profiling and rule-based SQL check tools, then an OpenAI tool-calling agent loop that investigates tables on its own. First real finding: 8 orders are marked delivered but have no delivery date.
+
+## Day 3
+Expanded to 11 SQL data quality checks across 6 tables, surfacing 4 real issues in the Olist dataset (775 orders with no items, 789 duplicate review IDs, 610 uncategorized products, 8 delivered orders with no date). Added a human-in-the-loop fix flow: the agent proposes SQL fixes with affected row counts, but only a human can apply them.
