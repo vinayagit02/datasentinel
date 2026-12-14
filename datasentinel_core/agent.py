@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from datasentinel_core.tools import list_tables, profile_table, run_check, CHECKS
 from datasentinel_core.fixes import propose_fix, FIXES
+from datasentinel_core.knowledge import search_knowledge
 
 load_dotenv()
 client = OpenAI()
@@ -33,16 +34,26 @@ TOOLS = [
         "parameters": {"type": "object",
             "properties": {"check": {"type": "string", "enum": list(CHECKS)}},
             "required": ["check"]}}},
+            {"type": "function", "function": {
+        "name": "search_knowledge",
+        "description": "Search the data dictionary and business rules. Use it to "
+            "check whether a failed check is a real problem, its severity, and how to fix it.",
+        "parameters": {"type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"]}}},
 ]
 FUNCS = {"list_tables": list_tables, "profile_table": profile_table,
-         "run_check": run_check, "propose_fix": propose_fix}
+         "run_check": run_check, "propose_fix": propose_fix,
+         "search_knowledge": search_knowledge}
 
 SYSTEM = ("You are DataSentinel, a data reliability agent. Use the tools to "
           "investigate data quality. Never guess numbers; get them from tools. "
-          "For each failed check, call propose_fix. You can NEVER apply fixes; "
-          "a human reviews them. Finish with a short report: issues found, "
-          "severity, likely cause, and the proposed fix SQL for each.")
-
+          "For each failed check, call search_knowledge to learn the business rule, "
+          "decide if it is a real issue or expected behavior, and use the severity "
+          "from the rules. If the rule says some failing rows may be expected, "
+          "say so and suggest a narrower check. Call propose_fix for real issues. "
+          "You can NEVER apply fixes; a human reviews them. Finish with a short "
+          "report: issue, real or expected, severity, cited rule, proposed fix SQL.")
 
 def run_agent(question: str, max_steps: int = 10) -> str:
     messages = [{"role": "system", "content": SYSTEM},

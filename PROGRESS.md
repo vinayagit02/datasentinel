@@ -8,3 +8,4 @@ Loaded the Olist e-commerce dataset (9 tables, 1.5M+ rows) into SQLite. Built pr
 
 ## Day 3
 Expanded to 11 SQL data quality checks across 6 tables, surfacing 4 real issues in the Olist dataset (775 orders with no items, 789 duplicate review IDs, 610 uncategorized products, 8 delivered orders with no date). Added a human-in-the-loop fix flow: the agent proposes SQL fixes with affected row counts, but only a human can apply them.
+Also built a RAG knowledge base: a data dictionary and business rules, chunked, embedded with OpenAI, and stored in Chroma. The agent searches it before judging each issue, so it can tell real bugs from expected behavior (e.g. canceled orders with no items) and cite the rule it used.
