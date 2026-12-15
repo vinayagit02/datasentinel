@@ -6,13 +6,17 @@ DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "olist.db"
 DB_PATH = Path(os.getenv("DATASENTINEL_DB", DEFAULT_DB))
 
 
-def get_conn():
+def get_conn(readonly: bool = False):
+    """readonly=True: the database itself refuses any write."""
+    if readonly:
+        uri = Path(DB_PATH).resolve().as_uri() + "?mode=ro"
+        return sqlite3.connect(uri, uri=True)
     return sqlite3.connect(DB_PATH)
 
 
 def list_tables() -> list[str]:
     """Return all table names in the database."""
-    with get_conn() as conn:
+    with get_conn(readonly=True) as conn:
         rows = conn.execute(
             "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
         ).fetchall()
@@ -24,7 +28,7 @@ def profile_table(table: str) -> dict:
     if table not in list_tables():  # guardrail: only real tables
         raise ValueError(f"Unknown table: {table}")
 
-    with get_conn() as conn:
+    with get_conn(readonly=True) as conn:
         total = conn.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
         cols = [r[1] for r in conn.execute(f'PRAGMA table_info("{table}")')]
 
@@ -79,7 +83,7 @@ def run_check(name: str, sample_size: int = 5) -> dict:
     if name not in CHECKS:
         raise ValueError(f"Unknown check: {name}")
     check = CHECKS[name]
-    with get_conn() as conn:
+    with get_conn(readonly=True) as conn:
         rows = conn.execute(check["sql"]).fetchall()
     return {
         "check": name,
