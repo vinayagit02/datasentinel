@@ -89,10 +89,11 @@ def run_check(name: str, sample_size: int = 5) -> dict:
 
 CHECKS.update({
     "orders_without_items": {
-        "description": "Orders that have no order_items rows",
+        "description": "Delivered or shipped orders that have no order_items rows",
         "sql": """SELECT o.order_id, o.order_status FROM orders o
                   LEFT JOIN order_items oi ON o.order_id = oi.order_id
-                  WHERE oi.order_id IS NULL""",
+                  WHERE oi.order_id IS NULL
+                  AND o.order_status IN ('delivered', 'shipped')""",
     },
     "orders_missing_customer": {
         "description": "Orders whose customer_id is not in customers",
@@ -110,9 +111,9 @@ CHECKS.update({
         "sql": "SELECT order_id, payment_value FROM order_payments WHERE payment_value < 0",
     },
     "duplicate_review_ids": {
-        "description": "review_id values that appear more than once",
-        "sql": """SELECT review_id, COUNT(*) AS n FROM order_reviews
-                  GROUP BY review_id HAVING COUNT(*) > 1""",
+        "description": "Same review_id on the same order more than once",
+        "sql": """SELECT review_id, order_id, COUNT(*) AS n FROM order_reviews
+                  GROUP BY review_id, order_id HAVING COUNT(*) > 1""",
     },
     "products_missing_category": {
         "description": "Products with no category name",
