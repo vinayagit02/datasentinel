@@ -25,6 +25,17 @@ User / API -> Agent (OpenAI tool calling)
                  |-- propose_fix (never applies)            -> human approves
 ```
 
+## Evaluation
+100 known errors planted across 6 checks in a copy of the database (`eval/plant_errors.py`, fixed seed).
+
+| | Detection | False positives | Latency | Cost/run |
+|---|---|---|---|---|
+| SQL checks | 100% (100/100 rows) | 0 | 2.5s | $0 |
+| LLM agent (gpt-4.1-mini, 3 runs) | 95.2% (of 7 issue types) | 0 | 17.5s | $0.004 |
+
+The agent missed `products_missing_category` in 1 of 3 runs by judging it not a real issue, so deterministic checks stay the source of truth and the LLM explains and prioritizes.
+Run: `python -m eval.eval_checks` and `python -m eval.eval_agent`
+
 ## Run it
 ```
 python -m venv .venv

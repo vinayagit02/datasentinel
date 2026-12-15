@@ -1,0 +1,8 @@
+{
+  "delivered_without_date": 20,
+  "delivered_before_purchase": 20,
+  "negative_price": 15,
+  "review_score_out_of_range": 10,
+  "negative_payment": 10,
+  "products_missing_category": 25
+}

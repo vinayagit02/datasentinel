@@ -15,3 +15,6 @@ Tightened checks to match the business rules, cutting false positives from ~1,56
 
 ## Day 5
 Added 7 pytest tests covering the checks, the API endpoints, and a safety test that makes sure no endpoint can apply a fix. Wrote the README with architecture, results, and setup steps, and made the repo public. Working version milestone reached.
+
+## Day 6
+Built the evaluation harness: planted 100 known errors in a copy of the database, then scored both the SQL checks (100% detection, 0 false positives, 2.5s) and the LLM agent over 3 runs (95.2% detection, 0 false positives, 17.5s and $0.004 per run). Made the database path configurable through an environment variable.
