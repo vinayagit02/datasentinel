@@ -60,7 +60,7 @@ def run_agent(question: str, max_steps: int = 10) -> str:
                 {"role": "user", "content": question}]
     for _ in range(max_steps):
         resp = client.chat.completions.create(
-            model=MODEL, messages=messages, tools=TOOLS)
+            model=MODEL, temperature=0, messages=messages, tools=TOOLS)
         msg = resp.choices[0].message
         messages.append(msg)
         if not msg.tool_calls:

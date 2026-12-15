@@ -12,7 +12,7 @@ EXPECTED = set(planted) | {"delivered_without_date", "orders_without_items"}
 
 # Prices per 1M tokens for gpt-4.1-mini (check openai.com/pricing if you change model)
 PRICE_IN, PRICE_OUT = 0.40, 1.60
-RUNS = 3
+RUNS = 5
 
 # Count tokens by wrapping the OpenAI call, without editing agent.py
 usage = {"in": 0, "out": 0}

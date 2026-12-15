@@ -31,9 +31,11 @@ User / API -> Agent (OpenAI tool calling)
 | | Detection | False positives | Latency | Cost/run |
 |---|---|---|---|---|
 | SQL checks | 100% (100/100 rows) | 0 | 2.5s | $0 |
-| LLM agent (gpt-4.1-mini, 3 runs) | 95.2% (of 7 issue types) | 0 | 17.5s | $0.004 |
+| LLM agent v1 (3 runs) | 95.2% | 0 | 17.5s | $0.004 |
+| LLM agent v2 (5 runs) | **100%** | 0 | 19.5s | $0.005 |
 
-The agent missed `products_missing_category` in 1 of 3 runs by judging it not a real issue, so deterministic checks stay the source of truth and the LLM explains and prioritizes.
+v1 missed `products_missing_category` once by judging it not a real issue. v2 added an explicit business rule for product categories and set temperature to 0, which brought detection to 100% in all 5 runs. Deterministic checks stay the source of truth, and the LLM explains and prioritizes.
+
 Run: `python -m eval.eval_checks` and `python -m eval.eval_agent`
 
 ## Run it

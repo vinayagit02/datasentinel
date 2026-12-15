@@ -18,3 +18,6 @@ Added 7 pytest tests covering the checks, the API endpoints, and a safety test t
 
 ## Day 6
 Built the evaluation harness: planted 100 known errors in a copy of the database, then scored both the SQL checks (100% detection, 0 false positives, 2.5s) and the LLM agent over 3 runs (95.2% detection, 0 false positives, 17.5s and $0.004 per run). Made the database path configurable through an environment variable.
+
+## Day 7
+Used the eval to improve the agent: added a missing business rule for product categories and set temperature to 0. Detection went from 95.2% to 100% over 5 runs, with 0 false positives at about $0.005 per run.

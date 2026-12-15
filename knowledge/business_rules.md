@@ -18,3 +18,7 @@
 ## Fixes
 - Never invent dates or values. Quarantine rows that need human review.
 - Never delete data without human approval.
+
+## Products
+- Every product must have a category name. Missing categories drop products from category reports and recommendations. Severity: medium.
+- Fix by setting the category to 'unknown' after human approval. Never guess a real category.
