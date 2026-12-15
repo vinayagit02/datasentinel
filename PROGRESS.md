@@ -11,5 +11,7 @@ Expanded to 11 SQL data quality checks across 6 tables, surfacing 4 real issues 
 Also built a RAG knowledge base: a data dictionary and business rules, chunked, embedded with OpenAI, and stored in Chroma. The agent searches it before judging each issue, so it can tell real bugs from expected behavior (e.g. canceled orders with no items) and cite the rule it used.
 
 ## Day 4
-## Day 4
 Tightened checks to match the business rules, cutting false positives from ~1,560 to 0 (orders without items: 775 -> 1; duplicate reviews: 789 -> 0). Exposed the agent through a FastAPI service with /health, /checks, /checks/{name}/fix and /ask endpoints. There is deliberately no endpoint to apply a fix: applying stays a human action.
+
+## Day 5
+Added 7 pytest tests covering the checks, the API endpoints, and a safety test that makes sure no endpoint can apply a fix. Wrote the README with architecture, results, and setup steps, and made the repo public. Working version milestone reached.
