@@ -59,9 +59,12 @@ Then open http://localhost:8000/docs. The API key comes from `.env` and the data
 
 ## Roadmap
 Evaluation harness (planted errors: detection rate, false positives, cost, latency), Docker, Streamlit UI, demo video.
+
 ## UI
 
 Run the dashboard with: `streamlit run app.py`
+
+Or start the API and UI together with `docker compose up`, then open http://localhost:8501 (UI) and http://localhost:8000/docs (API).
 
 ![DataSentinel UI](docs/ui.png)
 
