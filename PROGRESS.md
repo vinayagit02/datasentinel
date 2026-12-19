@@ -24,3 +24,6 @@ Used the eval to improve the agent: added a missing business rule for product ca
 
 ## Day 8
 Added guardrails: the agent uses a read-only database connection, so it cannot change data. It also has a step limit and a per-question cost cap, and it handles hallucinated tool names and malformed JSON arguments without crashing (14 pytest tests). Containerized the FastAPI service with Docker. Secrets and data are passed in at runtime, not baked into the image.
+
+## Day 9
+Built a Streamlit UI with three tabs: run all checks (summary metrics, pass/fail table, sample row IDs, and proposed SQL fixes that are never applied), ask the agent in plain English, and profile any table.
