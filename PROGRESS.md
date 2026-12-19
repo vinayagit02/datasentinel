@@ -21,3 +21,6 @@ Built the evaluation harness: planted 100 known errors in a copy of the database
 
 ## Day 7
 Used the eval to improve the agent: added a missing business rule for product categories and set temperature to 0. Detection went from 95.2% to 100% over 5 runs, with 0 false positives at about $0.005 per run.
+
+## Day 8
+Added guardrails: the agent uses a read-only database connection, so it cannot change data. It also has a step limit and a per-question cost cap, and it handles hallucinated tool names and malformed JSON arguments without crashing (14 pytest tests). Containerized the FastAPI service with Docker. Secrets and data are passed in at runtime, not baked into the image.

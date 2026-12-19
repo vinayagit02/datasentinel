@@ -50,5 +50,12 @@ pip install -r requirements.txt
 4. `uvicorn api:app --reload` and open http://127.0.0.1:8000/docs
 5. Tests: `python -m pytest -v`
 
+## Run with Docker
+```
+docker build -t datasentinel .
+docker run --rm -p 8000:8000 --env-file .env -v "${PWD}/data:/app/data" datasentinel
+```
+Then open http://localhost:8000/docs. The API key comes from `.env` and the database is mounted at runtime, so neither is baked into the image.
+
 ## Roadmap
 Evaluation harness (planted errors: detection rate, false positives, cost, latency), Docker, Streamlit UI, demo video.
