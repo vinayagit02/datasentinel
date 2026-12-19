@@ -8,6 +8,10 @@ from datasentinel_core.knowledge import search_knowledge
 load_dotenv()
 client = OpenAI()
 MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+# gpt-4.1-mini prices, USD per 1M tokens (check openai.com/api/pricing)
+PRICE_IN = float(os.getenv("PRICE_IN_PER_M", "0.40"))
+PRICE_OUT = float(os.getenv("PRICE_OUT_PER_M", "1.60"))
+MAX_COST_USD = float(os.getenv("MAX_COST_USD", "0.05"))
 
 TOOLS = [
     {"type": "function", "function": {
@@ -55,23 +59,38 @@ SYSTEM = ("You are DataSentinel, a data reliability agent. Use the tools to "
           "You can NEVER apply fixes; a human reviews them. Finish with a short "
           "report: issue, real or expected, severity, cited rule, proposed fix SQL.")
 
-def run_agent(question: str, max_steps: int = 10) -> str:
+def run_agent(question: str, max_steps: int = 10,
+              max_cost: float = MAX_COST_USD) -> str:
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": question}]
+    cost = 0.0
     for _ in range(max_steps):
         resp = client.chat.completions.create(
             model=MODEL, temperature=0, messages=messages, tools=TOOLS)
+        if resp.usage:
+            cost += (resp.usage.prompt_tokens * PRICE_IN
+                     + resp.usage.completion_tokens * PRICE_OUT) / 1_000_000
+        if cost > max_cost:
+            return f"Stopped: cost limit reached (${cost:.4f} > ${max_cost})."
         msg = resp.choices[0].message
         messages.append(msg)
         if not msg.tool_calls:
             return msg.content
         for call in msg.tool_calls:
-            args = json.loads(call.function.arguments or "{}")
-            print(f"  -> calling {call.function.name}({args})")
+            name = call.function.name
             try:
-                result = FUNCS[call.function.name](**args)
-            except Exception as e:
-                result = {"error": str(e)}
+                args = json.loads(call.function.arguments or "{}")
+            except json.JSONDecodeError:
+                args, result = {}, {"error": "arguments were not valid JSON"}
+            else:
+                if name not in FUNCS:
+                    result = {"error": f"unknown tool {name}"}
+                else:
+                    print(f"  -> calling {name}({args})")
+                    try:
+                        result = FUNCS[name](**args)
+                    except Exception as e:
+                        result = {"error": str(e)}
             messages.append({"role": "tool", "tool_call_id": call.id,
                              "content": json.dumps(result, default=str)})
     return "Stopped: too many steps."
